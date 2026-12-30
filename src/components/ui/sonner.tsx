@@ -15,16 +15,21 @@ const Toaster = ({ ...props }: ToasterProps) => {
         classNames: {
           toast:
             "group-[.toaster]:!w-[min(92vw,400px)] group-[.toaster]:!rounded-2xl group-[.toaster]:!border group-[.toaster]:!border-white/10 group-[.toaster]:!bg-slate-950/92 group-[.toaster]:!text-white group-[.toaster]:!shadow-[0_22px_70px_rgba(0,0,0,.45)] group-[.toaster]:!backdrop-blur-2xl group-[.toaster]:!px-4 group-[.toaster]:!py-3.5",
-          title: "group-[.toast]:!text-sm group-[.toast]:!font-extrabold group-[.toast]:!text-white",
-          description: "group-[.toast]:!mt-1 group-[.toast]:!text-xs group-[.toast]:!leading-5 group-[.toast]:!text-slate-400",
+          title:
+            "group-[.toast]:!text-sm group-[.toast]:!font-extrabold group-[.toast]:!text-white",
+          description:
+            "group-[.toast]:!mt-1 group-[.toast]:!text-xs group-[.toast]:!leading-5 group-[.toast]:!text-slate-400",
           icon: "group-[.toast]:!mr-2",
           success: "group-[.toast]:!border-emerald-300/15",
           error: "group-[.toast]:!border-rose-300/15",
           warning: "group-[.toast]:!border-amber-300/15",
           info: "group-[.toast]:!border-cyan-300/15",
-          actionButton: "group-[.toast]:!rounded-lg group-[.toast]:!bg-cyan-300 group-[.toast]:!px-3 group-[.toast]:!py-1.5 group-[.toast]:!text-xs group-[.toast]:!font-extrabold group-[.toast]:!text-slate-950",
-          cancelButton: "group-[.toast]:!rounded-lg group-[.toast]:!border group-[.toast]:!border-white/10 group-[.toast]:!bg-white/5 group-[.toast]:!text-slate-300",
-          closeButton: "group-[.toast]:!border-white/10 group-[.toast]:!bg-white/5 group-[.toast]:!text-slate-400 hover:group-[.toast]:!bg-white/10 hover:group-[.toast]:!text-white",
+          actionButton:
+            "group-[.toast]:!rounded-lg group-[.toast]:!bg-cyan-300 group-[.toast]:!px-3 group-[.toast]:!py-1.5 group-[.toast]:!text-xs group-[.toast]:!font-extrabold group-[.toast]:!text-slate-950",
+          cancelButton:
+            "group-[.toast]:!rounded-lg group-[.toast]:!border group-[.toast]:!border-white/10 group-[.toast]:!bg-white/5 group-[.toast]:!text-slate-300",
+          closeButton:
+            "group-[.toast]:!border-white/10 group-[.toast]:!bg-white/5 group-[.toast]:!text-slate-400 hover:group-[.toast]:!bg-white/10 hover:group-[.toast]:!text-white",
         },
       }}
       icons={{

@@ -8,9 +8,8 @@ export function NeuralChart({ color }: { color: string }) {
 
   return (
     <div className="w-full h-full flex flex-col justify-end gap-2 relative overflow-hidden group">
-      
       {/* Sci-Fi Scanning Laser Line */}
-      <motion.div 
+      <motion.div
         animate={{ y: ["0%", "100%", "0%"] }}
         transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
         className="absolute left-0 right-0 h-[2px] z-20 pointer-events-none opacity-50"
@@ -21,7 +20,7 @@ export function NeuralChart({ color }: { color: string }) {
         {data.map((val, i) => (
           <div key={i} className="flex flex-col items-center gap-3 w-full h-full justify-end">
             <div className="w-full bg-white/5 rounded-full relative flex items-end overflow-hidden shadow-inner h-full">
-              <motion.div 
+              <motion.div
                 initial={{ height: 0 }}
                 animate={{ height: `${val}%` }}
                 transition={{ duration: 1, delay: i * 0.1, type: "spring", damping: 15 }}

@@ -14,27 +14,33 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
     } catch (error) {
       // Keep the raw value intact so a future migration/recovery can inspect it.
       // Returning the safe default prevents corrupted storage from crashing the app.
-      console.warn(`[Storage Warning] Could not parse key “${key}”. Using the default value.`, error);
+      console.warn(
+        `[Storage Warning] Could not parse key “${key}”. Using the default value.`,
+        error,
+      );
       return initialValueRef.current;
     }
   }, [key]);
 
   const [storedValue, setStoredValue] = useState<T>(readValue);
 
-  const setValue = useCallback((value: T | ((val: T) => T)) => {
-    try {
-      setStoredValue((prev) => {
-        const valueToStore = value instanceof Function ? value(prev) : value;
-        if (typeof window !== "undefined") {
-          window.localStorage.setItem(key, JSON.stringify(valueToStore));
-          window.dispatchEvent(new CustomEvent("local-storage-sync", { detail: { key } }));
-        }
-        return valueToStore;
-      });
-    } catch (error) {
-      console.error(`[Storage Error] Failed setting key “${key}”:`, error);
-    }
-  }, [key]);
+  const setValue = useCallback(
+    (value: T | ((val: T) => T)) => {
+      try {
+        setStoredValue((prev) => {
+          const valueToStore = value instanceof Function ? value(prev) : value;
+          if (typeof window !== "undefined") {
+            window.localStorage.setItem(key, JSON.stringify(valueToStore));
+            window.dispatchEvent(new CustomEvent("local-storage-sync", { detail: { key } }));
+          }
+          return valueToStore;
+        });
+      } catch (error) {
+        console.error(`[Storage Error] Failed setting key “${key}”:`, error);
+      }
+    },
+    [key],
+  );
 
   const removeValue = useCallback(() => {
     try {

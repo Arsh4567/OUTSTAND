@@ -50,19 +50,17 @@ export function usePageVisibility(): boolean {
   return visible;
 }
 
-export function useElementVisibility<T extends HTMLElement>(
-  ref: RefObject<T | null>,
-): boolean {
+export function useElementVisibility<T extends HTMLElement>(ref: RefObject<T | null>): boolean {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const element = ref.current;
     if (!element || typeof IntersectionObserver === "undefined") return;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
-      { rootMargin: "120px", threshold: 0 },
-    );
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+      rootMargin: "120px",
+      threshold: 0,
+    });
 
     observer.observe(element);
     return () => observer.disconnect();

@@ -5,7 +5,16 @@ import type { TodayExecutionSummaryRow } from "@/integrations/supabase/today-exe
 
 type TodayExecutionRow = Pick<
   TodayExecutionSummaryRow,
-  "task_id" | "roadmap_id" | "title" | "instructions" | "success_criteria" | "estimated_minutes" | "start_time" | "end_time" | "is_required" | "status"
+  | "task_id"
+  | "roadmap_id"
+  | "title"
+  | "instructions"
+  | "success_criteria"
+  | "estimated_minutes"
+  | "start_time"
+  | "end_time"
+  | "is_required"
+  | "status"
 >;
 
 function normalize(row: TodayExecutionRow): ExecutionTask {
@@ -31,7 +40,10 @@ export function useTodayExecution() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
     if (sessionError) {
       setError(sessionError.message);
       setLoading(false);
@@ -45,7 +57,9 @@ export function useTodayExecution() {
 
     const { data, error: queryError } = await supabase
       .from("today_execution_summary" as never)
-      .select("task_id, roadmap_id, title, instructions, success_criteria, estimated_minutes, start_time, end_time, is_required, status")
+      .select(
+        "task_id, roadmap_id, title, instructions, success_criteria, estimated_minutes, start_time, end_time, is_required, status",
+      )
       .eq("user_id" as never, session.user.id);
 
     if (queryError) {
@@ -54,7 +68,11 @@ export function useTodayExecution() {
       return;
     }
 
-    setTasks(((data || []) as TodayExecutionRow[]).filter((row) => row.task_id && row.roadmap_id && row.title).map(normalize));
+    setTasks(
+      ((data || []) as TodayExecutionRow[])
+        .filter((row) => row.task_id && row.roadmap_id && row.title)
+        .map(normalize),
+    );
     setLoading(false);
   }, []);
 

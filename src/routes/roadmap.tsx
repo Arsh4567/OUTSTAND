@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, Pencil, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -77,10 +76,17 @@ function RoadmapPage() {
   const handleReview = async (reflection: string, energy: number, difficulty: number) => {
     setReviewing(true);
     try {
-      const result = await roadmap.saveNightlyReview(reflection, energy, difficulty);
-      toast.success(
-        result?.reason || result?.analysis?.summary || "Tomorrow's priorities were adjusted.",
-      );
+      const result = (await roadmap.saveNightlyReview(reflection, energy, difficulty)) as {
+        reason?: unknown;
+        analysis?: { summary?: unknown };
+      } | null;
+      const summary =
+        typeof result?.reason === "string"
+          ? result.reason
+          : typeof result?.analysis?.summary === "string"
+            ? result.analysis.summary
+            : "Tomorrow's priorities were adjusted.";
+      toast.success(summary);
       setNightlyOpen(false);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not save nightly review.");
@@ -107,9 +113,13 @@ function RoadmapPage() {
     if (!current) return;
     setAskingAI(true);
     try {
-      const result = await roadmap.smartChange(current.id, request);
+      const result = (await roadmap.smartChange(current.id, request)) as {
+        message?: unknown;
+      } | null;
       await roadmap.load(current.id);
-      toast.success(result?.message || "Smart roadmap change applied.");
+      toast.success(
+        typeof result?.message === "string" ? result.message : "Smart roadmap change applied.",
+      );
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not apply smart change.");
       throw error;
@@ -378,21 +388,26 @@ function RoadmapPage() {
           )}
         </section>
 
-        <DailyFocusCard tasks={roadmap.todayTasks} onToggle={roadmap.toggleTask} />
+        <DailyFocusCard
+          tasks={roadmap.todayTasks}
+          onToggle={async (task) => {
+            await roadmap.toggleTask(task);
+          }}
+        />
         <RoadmapVisualizer milestones={roadmap.milestones} todayIndex={roadmap.todayIndex} />
         {adaptive.recommendation && (
           <AdaptivePlanCard
             recommendation={adaptive.recommendation}
-            latest={adaptive.latest}
             saving={adaptive.saving}
-            onSave={adaptive.saveInsight}
+            onSave={() => void adaptive.saveInsight()}
           />
         )}
-        {recovery.recommendation && (
+        {recovery.plan && (
           <RecoveryModeCard
-            recommendation={recovery.recommendation}
-            onApply={applyRecovery}
-            applying={recovery.saving}
+            plan={recovery.plan}
+            saving={recovery.saving}
+            applied={recovery.applied}
+            onApply={() => void applyRecovery()}
           />
         )}
         <div className="flex flex-wrap gap-3">
@@ -423,7 +438,7 @@ function RoadmapPage() {
         />
         <NightlyReviewModal
           open={nightlyOpen}
-          onOpenChange={setNightlyOpen}
+          onClose={() => setNightlyOpen(false)}
           onSubmit={handleReview}
           submitting={reviewing}
         />

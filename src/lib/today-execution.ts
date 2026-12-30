@@ -24,7 +24,8 @@ function toMinutes(value: string) {
 }
 
 export function isTaskCurrent(task: ExecutionTask, now = new Date()) {
-  if (!task.startTime || !task.endTime || task.status === "completed" || task.status === "skipped") return false;
+  if (!task.startTime || !task.endTime || task.status === "completed" || task.status === "skipped")
+    return false;
   const current = now.getHours() * 60 + now.getMinutes();
   return current >= toMinutes(task.startTime) && current < toMinutes(task.endTime);
 }

@@ -36,7 +36,11 @@ export const FocusEngine = memo(function FocusEngine({
         <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-200/70">
           <Target className="h-3.5 w-3.5" /> Mission ready
         </div>
-        <button type="button" onClick={generate} className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 transition-colors hover:text-white">
+        <button
+          type="button"
+          onClick={generate}
+          className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 transition-colors hover:text-white"
+        >
           New challenge
         </button>
       </div>
@@ -67,7 +71,8 @@ function IdleState({ generate }: { generate: () => void }) {
         Ten minutes can change the next hour.
       </h2>
       <p className="relative z-10 mt-4 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">
-        Pick one small action for your mood, confidence, physical energy, thinking, focus, or self-control. Finish it. Leave with momentum.
+        Pick one small action for your mood, confidence, physical energy, thinking, focus, or
+        self-control. Finish it. Leave with momentum.
       </p>
       <button
         type="button"
@@ -79,11 +84,17 @@ function IdleState({ generate }: { generate: () => void }) {
       </button>
       <div className="relative z-10 mt-8 flex flex-wrap justify-center gap-2 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-500">
         {["Mood", "Confidence", "Physical", "Thinking", "Focus", "Discipline"].map((label) => (
-          <span key={label} className="rounded-full border border-white/[0.07] bg-white/[0.025] px-3 py-1.5">{label}</span>
+          <span
+            key={label}
+            className="rounded-full border border-white/[0.07] bg-white/[0.025] px-3 py-1.5"
+          >
+            {label}
+          </span>
         ))}
       </div>
       <div className="relative z-10 mt-8 flex items-center gap-2 text-xs text-slate-600">
-        <Check className="h-3.5 w-3.5 text-cyan-300/60" /> No feeds. No endless setup. Just one useful ten-minute action.
+        <Check className="h-3.5 w-3.5 text-cyan-300/60" /> No feeds. No endless setup. Just one
+        useful ten-minute action.
       </div>
     </div>
   );

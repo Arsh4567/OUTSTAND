@@ -101,7 +101,8 @@ export function getChallengeStyles(challenge: OutstandChallenge) {
         cardBase: `${BASE.card} ${safeTheme.bgGradient} ${BASE.specular} border-white/20 shadow-[0_24px_80px_-25px_rgba(255,255,255,0.35)] group-hover:shadow-[0_30px_100px_-22px_rgba(255,255,255,0.48)]`,
         innerGlow: `${BASE.inner} shadow-[inset_0_1px_2px_rgba(255,255,255,0.8),inset_0_0_70px_rgba(255,255,255,0.14)] group-hover:shadow-[inset_0_1px_3px_rgba(255,255,255,0.9),inset_0_0_100px_rgba(255,255,255,0.22)]`,
         text: `${safeTheme.badgeColor} font-black tracking-tight drop-shadow-[0_0_18px_rgba(255,255,255,0.45)]`,
-        flare: "pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full opacity-0 group-hover:opacity-100 group-hover:animate-[shimmer_1.8s_infinite] motion-reduce:group-hover:animate-none",
+        flare:
+          "pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full opacity-0 group-hover:opacity-100 group-hover:animate-[shimmer_1.8s_infinite] motion-reduce:group-hover:animate-none",
       };
     case "Mythic":
       return {
@@ -110,7 +111,8 @@ export function getChallengeStyles(challenge: OutstandChallenge) {
         cardBase: `${BASE.card} ${safeTheme.bgGradient} ${BASE.specular} border-white/15 shadow-[0_18px_65px_-24px_rgba(255,255,255,0.24)] group-hover:shadow-[0_22px_80px_-20px_rgba(255,255,255,0.32)]`,
         innerGlow: `${BASE.inner} shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),inset_0_0_50px_rgba(255,255,255,0.08)]`,
         text: `${safeTheme.badgeColor} font-extrabold tracking-tight drop-shadow-[0_2px_16px_rgba(255,255,255,0.4)]`,
-        flare: "pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/12 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 motion-reduce:transition-none",
+        flare:
+          "pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/12 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 motion-reduce:transition-none",
       };
     case "Legendary":
       return {
@@ -119,7 +121,8 @@ export function getChallengeStyles(challenge: OutstandChallenge) {
         cardBase: `${BASE.card} ${safeTheme.bgGradient} ${BASE.specular} border-white/12 shadow-[0_14px_42px_-18px_rgba(0,0,0,0.65)] group-hover:shadow-[0_20px_56px_-18px_rgba(0,0,0,0.7)]`,
         innerGlow: `${BASE.inner} shadow-[inset_0_1px_18px_rgba(255,255,255,0.07)] group-hover:shadow-[inset_0_1px_26px_rgba(255,255,255,0.1)]`,
         text: `${safeTheme.badgeColor} font-bold drop-shadow-[0_2px_10px_rgba(255,255,255,0.3)]`,
-        flare: "pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/8 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500",
+        flare:
+          "pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/8 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500",
       };
     case "Epic":
       return {
@@ -128,7 +131,8 @@ export function getChallengeStyles(challenge: OutstandChallenge) {
         cardBase: `${BASE.card} ${safeTheme.bgGradient} border border-white/10 ${safeTheme.borderGlow} shadow-[0_10px_30px_-16px_rgba(0,0,0,0.7)] group-hover:shadow-[0_15px_40px_-14px_rgba(0,0,0,0.72)]`,
         innerGlow: `${BASE.inner} shadow-[inset_0_1px_12px_rgba(255,255,255,0.045)]`,
         text: `${safeTheme.badgeColor} font-semibold`,
-        flare: "pointer-events-none absolute inset-0 bg-gradient-to-br from-white/8 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400",
+        flare:
+          "pointer-events-none absolute inset-0 bg-gradient-to-br from-white/8 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400",
       };
     case "Rare":
       return {

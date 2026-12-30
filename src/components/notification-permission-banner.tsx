@@ -33,17 +33,23 @@ export function NotificationPermissionBanner() {
     }
 
     if (Notification.permission === "granted") {
-      void getNotificationPreferences().then((preferences) => {
-        if (cancelled) return;
-        setVisible(!preferences.push_enabled);
-      }).catch(() => {
-        if (!cancelled) setVisible(false);
-      });
-      return () => { cancelled = true; };
+      void getNotificationPreferences()
+        .then((preferences) => {
+          if (cancelled) return;
+          setVisible(!preferences.push_enabled);
+        })
+        .catch(() => {
+          if (!cancelled) setVisible(false);
+        });
+      return () => {
+        cancelled = true;
+      };
     }
 
     setVisible(Notification.permission !== "denied");
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [userId]);
 
   const dismiss = () => {
@@ -67,7 +73,10 @@ export function NotificationPermissionBanner() {
   if (!visible || !userId) return null;
 
   return (
-    <aside className="mx-auto w-full max-w-5xl px-4 pt-4 md:px-8" aria-label="Notification preferences">
+    <aside
+      className="mx-auto w-full max-w-5xl px-4 pt-4 md:px-8"
+      aria-label="Notification preferences"
+    >
       <div className="rounded-2xl border border-border bg-card p-4 shadow-sm md:p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
@@ -77,7 +86,8 @@ export function NotificationPermissionBanner() {
             <div className="min-w-0">
               <h2 className="font-semibold text-foreground">Want useful reminders?</h2>
               <p className="mt-1 max-w-2xl text-sm leading-5 text-muted-foreground">
-                Get focus, habit and goal reminders from OUTSTAND. Nothing is enabled until you choose.
+                Get focus, habit and goal reminders from OUTSTAND. Nothing is enabled until you
+                choose.
               </p>
             </div>
           </div>
@@ -86,7 +96,13 @@ export function NotificationPermissionBanner() {
               <Check className="mr-1.5 size-4" />
               Turn on notifications
             </Button>
-            <Button size="sm" variant="ghost" disabled={busy} onClick={dismiss} className="text-muted-foreground hover:text-foreground">
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={busy}
+              onClick={dismiss}
+              className="text-muted-foreground hover:text-foreground"
+            >
               <X className="mr-1.5 size-4" />
               Not now
             </Button>

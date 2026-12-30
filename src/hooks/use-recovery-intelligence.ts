@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { buildRecoveryPlan, type RecoveryInput, type RecoveryPlan } from "@/lib/recovery-intelligence";
+import {
+  buildRecoveryPlan,
+  type RecoveryInput,
+  type RecoveryPlan,
+} from "@/lib/recovery-intelligence";
 
 type PersistedRecovery = {
   id: string;
@@ -17,17 +21,25 @@ type PersistedRecovery = {
   model_version: string;
 };
 
-export function useRecoveryIntelligence(roadmapId: string | undefined, input: RecoveryInput | null) {
+export function useRecoveryIntelligence(
+  roadmapId: string | undefined,
+  input: RecoveryInput | null,
+) {
   const [saving, setSaving] = useState(false);
   const [applied, setApplied] = useState(false);
 
-  const plan = useMemo<RecoveryPlan | null>(() => (roadmapId && input ? buildRecoveryPlan(input) : null), [roadmapId, input]);
+  const plan = useMemo<RecoveryPlan | null>(
+    () => (roadmapId && input ? buildRecoveryPlan(input) : null),
+    [roadmapId, input],
+  );
 
   const saveInsight = useCallback(async () => {
     if (!roadmapId || !plan) return false;
     setSaving(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) return false;
       const { error } = await supabase.from("roadmap_recovery_insights" as never).insert({
         user_id: session.user.id,
@@ -53,7 +65,9 @@ export function useRecoveryIntelligence(roadmapId: string | undefined, input: Re
     if (!roadmapId || !plan) return false;
     setSaving(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) return false;
       const { error } = await supabase.from("roadmap_recovery_insights" as never).insert({
         user_id: session.user.id,

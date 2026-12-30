@@ -11,7 +11,7 @@ self.addEventListener("install", (event) => {
     caches
       .open(APP_CACHE)
       .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
+      .then(() => self.skipWaiting()),
   );
 });
 
@@ -23,10 +23,10 @@ self.addEventListener("activate", (event) => {
         Promise.all(
           keys
             .filter((key) => ![APP_CACHE, RUNTIME_CACHE].includes(key))
-            .map((key) => caches.delete(key))
-        )
+            .map((key) => caches.delete(key)),
+        ),
       )
-      .then(() => self.clients.claim())
+      .then(() => self.clients.claim()),
   );
 });
 
@@ -48,7 +48,7 @@ self.addEventListener("fetch", (event) => {
         .catch(async () => {
           const exact = await caches.match(request);
           return exact || caches.match("/");
-        })
+        }),
     );
     return;
   }
@@ -62,7 +62,7 @@ self.addEventListener("fetch", (event) => {
           caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy));
           return response;
         });
-      })
+      }),
     );
   }
 });
@@ -111,6 +111,6 @@ self.addEventListener("notificationclick", (event) => {
         }
       }
       return clients.openWindow ? clients.openWindow(target) : undefined;
-    })
+    }),
   );
 });

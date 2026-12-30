@@ -8,7 +8,11 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { loadEnv } from "vite";
 
 const env = {
-  ...loadEnv(process.env.NODE_ENV === "development" ? "development" : "production", process.cwd(), ""),
+  ...loadEnv(
+    process.env.NODE_ENV === "development" ? "development" : "production",
+    process.cwd(),
+    "",
+  ),
   ...process.env,
 };
 

@@ -10,12 +10,16 @@ export function ChessAnalysisSection({ username, onUsernameChange }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    void loadSavedChessRoadmap().then((saved) => {
-      if (cancelled || !saved?.profile?.username) return;
-      setConnectedUsername(saved.profile.username);
-      onUsernameChange?.(saved.profile.username);
-    }).catch(() => undefined);
-    return () => { cancelled = true; };
+    void loadSavedChessRoadmap()
+      .then((saved) => {
+        if (cancelled || !saved?.profile?.username) return;
+        setConnectedUsername(saved.profile.username);
+        onUsernameChange?.(saved.profile.username);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
   }, [onUsernameChange]);
 
   const handleLoaded = (data: { profile: { username: string } }) => {
@@ -36,8 +40,13 @@ export function ChessAnalysisSection({ username, onUsernameChange }: Props) {
                 <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-cyan-200/75">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Advanced Game Analysis
                 </div>
-                <h2 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">Turn your games into training.</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Connect your Chess.com username to unlock recent-game performance, analysis, mistake training, and engine-backed feedback.</p>
+                <h2 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
+                  Turn your games into training.
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+                  Connect your Chess.com username to unlock recent-game performance, analysis,
+                  mistake training, and engine-backed feedback.
+                </p>
               </div>
             </div>
           </div>

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -89,39 +88,67 @@ export function useDailyLog(dateISO: string = todayISO()) {
     async (positives: PositiveKey[], negatives: NegativeKey[]) => {
       if (!user) return;
       const score = computeScore(positives, negatives);
-      const optimistic: DailyLog = { log_date: dateISO, positives, negatives, score, recorded: true };
+      const optimistic: DailyLog = {
+        log_date: dateISO,
+        positives,
+        negatives,
+        score,
+        recorded: true,
+      };
       setLog(optimistic);
-      if (typeof window !== "undefined") window.localStorage.setItem(getStorageKey(dateISO), JSON.stringify(optimistic));
+      if (typeof window !== "undefined")
+        window.localStorage.setItem(getStorageKey(dateISO), JSON.stringify(optimistic));
 
       const { error } = await supabase
         .from("daily_logs")
-        .upsert({ user_id: user.id, log_date: dateISO, positives, negatives, score }, { onConflict: "user_id,log_date" });
+        .upsert(
+          { user_id: user.id, log_date: dateISO, positives, negatives, score },
+          { onConflict: "user_id,log_date" },
+        );
       if (error) console.error("Sync failed:", error);
     },
     [user, dateISO],
   );
 
-  const togglePositive = useCallback(async (key: PositiveKey) => {
-    const positives = log?.positives ?? [];
-    const negatives = log?.negatives ?? [];
-    await upsert(positives.includes(key) ? positives.filter((k) => k !== key) : [...positives, key], negatives);
-  }, [log, upsert]);
+  const togglePositive = useCallback(
+    async (key: PositiveKey) => {
+      const positives = log?.positives ?? [];
+      const negatives = log?.negatives ?? [];
+      await upsert(
+        positives.includes(key) ? positives.filter((k) => k !== key) : [...positives, key],
+        negatives,
+      );
+    },
+    [log, upsert],
+  );
 
-  const toggleNegative = useCallback(async (key: NegativeKey) => {
-    const positives = log?.positives ?? [];
-    const negatives = log?.negatives ?? [];
-    await upsert(positives, negatives.includes(key) ? negatives.filter((k) => k !== key) : [...negatives, key]);
-  }, [log, upsert]);
+  const toggleNegative = useCallback(
+    async (key: NegativeKey) => {
+      const positives = log?.positives ?? [];
+      const negatives = log?.negatives ?? [];
+      await upsert(
+        positives,
+        negatives.includes(key) ? negatives.filter((k) => k !== key) : [...negatives, key],
+      );
+    },
+    [log, upsert],
+  );
 
-  const addPositive = useCallback(async (key: PositiveKey) => {
-    if (log?.positives.includes(key)) return;
-    await upsert([...(log?.positives ?? []), key], log?.negatives ?? []);
-  }, [log, upsert]);
+  const addPositive = useCallback(
+    async (key: PositiveKey) => {
+      if (log?.positives.includes(key)) return;
+      await upsert([...(log?.positives ?? []), key], log?.negatives ?? []);
+    },
+    [log, upsert],
+  );
 
-  const addNegative = useCallback(async (key: NegativeKey) => {
-    if (log?.negatives.includes(key)) return;
-    await upsert(log?.positives ?? [], [...(log?.negatives ?? []), key]);
-  }, [log, upsert]);
+  const addNegative = useCallback(
+    async (key: NegativeKey) => {
+      if (log?.negatives.includes(key)) return;
+      await upsert(log?.positives ?? [], [...(log?.negatives ?? []), key]);
+    },
+    [log, upsert],
+  );
 
   return { log, loading, togglePositive, toggleNegative, addPositive, addNegative, refetch };
 }
@@ -162,7 +189,18 @@ export function useWeeklyLogs(days = 7) {
           });
         });
 
-        setLogs(dates.map((d) => byDate.get(d) ?? { log_date: d, positives: [], negatives: [], score: 0, recorded: false }));
+        setLogs(
+          dates.map(
+            (d) =>
+              byDate.get(d) ?? {
+                log_date: d,
+                positives: [],
+                negatives: [],
+                score: 0,
+                recorded: false,
+              },
+          ),
+        );
       } catch (err) {
         console.error("Failed to load weekly logs:", err);
         setLogs([]);

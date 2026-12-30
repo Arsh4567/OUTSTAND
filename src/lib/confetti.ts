@@ -1,11 +1,10 @@
-// @ts-nocheck
-import * as THREE from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { RGBShiftShader } from 'three/examples/jsm/shaders/RGBShiftShader.js';
-import { VignetteShader } from 'three/examples/jsm/shaders/VignetteShader.js';
+import * as THREE from "three";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { RGBShiftShader } from "three/examples/jsm/shaders/RGBShiftShader.js";
+import { VignetteShader } from "three/examples/jsm/shaders/VignetteShader.js";
 
 // ============================================================================
 // 1. CONFIGURATION & INTERFACES
@@ -25,8 +24,8 @@ export interface VFXOptions {
   onStart?: () => void;
   onImpact?: () => void;
   onComplete?: () => void;
-  soundHook?: (event: 'launch' | 'impact' | 'shatter') => void;
-  hapticHook?: (event: 'launch' | 'impact' | 'shatter') => void;
+  soundHook?: (event: "launch" | "impact" | "shatter") => void;
+  hapticHook?: (event: "launch" | "impact" | "shatter") => void;
 }
 
 const DEFAULT_OPTIONS: VFXOptions = {
@@ -42,14 +41,14 @@ const DEFAULT_OPTIONS: VFXOptions = {
   enableGPUPerformanceScaling: true,
 };
 
-type PhysicsState = { 
-  active: boolean; 
-  pos: THREE.Vector3; 
-  vel: THREE.Vector3; 
-  rot: THREE.Vector3; 
-  rotVel: THREE.Vector3; 
+type PhysicsState = {
+  active: boolean;
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  rot: THREE.Vector3;
+  rotVel: THREE.Vector3;
   scale: THREE.Vector3;
-  type: 'main' | 'shard';
+  type: "main" | "shard";
 };
 
 // ============================================================================
@@ -71,7 +70,8 @@ class PerformanceMonitor {
       this.lastTime = now;
 
       if (enableScaling) {
-        if (this.currentFPS < 30) this.qualityScale = 0.5; // Drop quality
+        if (this.currentFPS < 30)
+          this.qualityScale = 0.5; // Drop quality
         else if (this.currentFPS > 55) this.qualityScale = 1.0; // Restore quality
       }
     }
@@ -84,7 +84,7 @@ class PerformanceMonitor {
 
 class GPUSparkSystem {
   public system: THREE.Points;
-  private uniforms: any;
+  private uniforms: Record<string, THREE.IUniform>;
   private maxSparks: number;
   private activeSparks = 0;
 
@@ -96,10 +96,10 @@ class GPUSparkSystem {
     const startTimes = new Float32Array(maxSparks);
     const colors = new Float32Array(maxSparks * 3);
 
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('velocity', new THREE.BufferAttribute(velocities, 3));
-    geometry.setAttribute('startTime', new THREE.BufferAttribute(startTimes, 1));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute("velocity", new THREE.BufferAttribute(velocities, 3));
+    geometry.setAttribute("startTime", new THREE.BufferAttribute(startTimes, 1));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
     this.uniforms = {
       uTime: { value: 0 },
@@ -158,7 +158,7 @@ class GPUSparkSystem {
 
   emit(pos: THREE.Vector3, count: number, currentTime: number, color: THREE.Color) {
     if (this.activeSparks + count > this.maxSparks) this.activeSparks = 0; // Ring buffer reset
-    
+
     const positions = this.system.geometry.attributes.position.array as Float32Array;
     const velocities = this.system.geometry.attributes.velocity.array as Float32Array;
     const startTimes = this.system.geometry.attributes.startTime.array as Float32Array;
@@ -168,15 +168,19 @@ class GPUSparkSystem {
       const idx = this.activeSparks + i;
       const i3 = idx * 3;
 
-      positions[i3] = pos.x; positions[i3+1] = pos.y; positions[i3+2] = pos.z;
-      
+      positions[i3] = pos.x;
+      positions[i3 + 1] = pos.y;
+      positions[i3 + 2] = pos.z;
+
       // Explosion physics
       velocities[i3] = (Math.random() - 0.5) * 15;
-      velocities[i3+1] = Math.random() * 10 + 5;
-      velocities[i3+2] = (Math.random() - 0.5) * 15;
+      velocities[i3 + 1] = Math.random() * 10 + 5;
+      velocities[i3 + 2] = (Math.random() - 0.5) * 15;
 
       startTimes[idx] = currentTime;
-      colors[i3] = color.r; colors[i3+1] = color.g; colors[i3+2] = color.b;
+      colors[i3] = color.r;
+      colors[i3 + 1] = color.g;
+      colors[i3 + 2] = color.b;
     }
 
     this.activeSparks += count;
@@ -215,10 +219,12 @@ class VFXCamera {
     if (this.shakeIntensity > 0.01) {
       this.shakeTime += delta * 40;
       // Multi-frequency harmonic oscillator (simulates Perlin noise cheaply)
-      this.camera.position.x = Math.sin(this.shakeTime) * Math.cos(this.shakeTime * 0.8) * this.shakeIntensity;
-      this.camera.position.y = Math.cos(this.shakeTime * 1.2) * Math.sin(this.shakeTime * 0.9) * this.shakeIntensity;
+      this.camera.position.x =
+        Math.sin(this.shakeTime) * Math.cos(this.shakeTime * 0.8) * this.shakeIntensity;
+      this.camera.position.y =
+        Math.cos(this.shakeTime * 1.2) * Math.sin(this.shakeTime * 0.9) * this.shakeIntensity;
       this.camera.position.z = 10 + Math.sin(this.shakeTime * 2.0) * (this.shakeIntensity * 0.5);
-      
+
       this.shakeIntensity *= this.shakeDecay;
     } else {
       this.camera.position.set(0, 0, 10);
@@ -236,32 +242,50 @@ class PostProcessingManager {
   public rgbShiftPass: ShaderPass;
   private baseBloom: number;
 
-  constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, bloomInt: number) {
+  constructor(
+    renderer: THREE.WebGLRenderer,
+    scene: THREE.Scene,
+    camera: THREE.Camera,
+    bloomInt: number,
+  ) {
     this.baseBloom = bloomInt;
     this.composer = new EffectComposer(renderer);
     this.composer.addPass(new RenderPass(scene, camera));
 
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), bloomInt, 0.5, 0.2);
+    this.bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      bloomInt,
+      0.5,
+      0.2,
+    );
     this.composer.addPass(this.bloomPass);
 
     this.rgbShiftPass = new ShaderPass(RGBShiftShader);
-    this.rgbShiftPass.uniforms['amount'].value = 0.0015;
+    this.rgbShiftPass.uniforms["amount"].value = 0.0015;
     this.composer.addPass(this.rgbShiftPass);
 
     const vignettePass = new ShaderPass(VignetteShader);
-    vignettePass.uniforms['offset'].value = 1.0;
-    vignettePass.uniforms['darkness'].value = 1.2;
+    vignettePass.uniforms["offset"].value = 1.0;
+    vignettePass.uniforms["darkness"].value = 1.2;
     this.composer.addPass(vignettePass);
   }
 
   update(timeScale: number, isShockwave: boolean, delta: number) {
     // Dynamic cinematic bloom pulse during slow motion
     const targetBloom = timeScale < 0.5 ? this.baseBloom * 1.5 : this.baseBloom;
-    this.bloomPass.strength = THREE.MathUtils.lerp(this.bloomPass.strength, targetBloom, 5.0 * delta);
-    
+    this.bloomPass.strength = THREE.MathUtils.lerp(
+      this.bloomPass.strength,
+      targetBloom,
+      5.0 * delta,
+    );
+
     // Chromatic aberration pulse on shockwave
     const targetRGB = isShockwave ? 0.01 : 0.0015;
-    this.rgbShiftPass.uniforms['amount'].value = THREE.MathUtils.lerp(this.rgbShiftPass.uniforms['amount'].value, targetRGB, 10.0 * delta);
+    this.rgbShiftPass.uniforms["amount"].value = THREE.MathUtils.lerp(
+      this.rgbShiftPass.uniforms["amount"].value,
+      targetRGB,
+      10.0 * delta,
+    );
   }
 
   setSize(w: number, h: number) {
@@ -282,7 +306,7 @@ class VFXEngine {
   private postProcessing: PostProcessingManager;
   private performanceMonitor: PerformanceMonitor;
   private clock = new THREE.Clock();
-  
+
   // Timeline State
   private animationFrameId = 0;
   private elapsedTime = 0;
@@ -296,12 +320,12 @@ class VFXEngine {
   private physicsPool: PhysicsState[];
   private dummy = new THREE.Object3D();
   private colorObj = new THREE.Color();
-  
+
   // Geometries for variety
   private geometries = [
     new THREE.OctahedronGeometry(0.5, 0),
     new THREE.TetrahedronGeometry(0.5, 0),
-    new THREE.IcosahedronGeometry(0.5, 0)
+    new THREE.IcosahedronGeometry(0.5, 0),
   ];
 
   constructor(options: Partial<VFXOptions>) {
@@ -309,20 +333,34 @@ class VFXEngine {
     this.performanceMonitor = new PerformanceMonitor();
 
     // DOM Setup
-    this.container = document.createElement('div');
-    Object.assign(this.container.style, { position: 'fixed', inset: '0', pointerEvents: 'none', zIndex: '9999' });
+    this.container = document.createElement("div");
+    Object.assign(this.container.style, {
+      position: "fixed",
+      inset: "0",
+      pointerEvents: "none",
+      zIndex: "9999",
+    });
     document.body.appendChild(this.container);
 
     // Three.js Core
     this.scene = new THREE.Scene();
     this.cameraSystem = new VFXCamera(75, window.innerWidth / window.innerHeight);
-    
-    this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "high-performance" });
+
+    this.renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: false,
+      powerPreference: "high-performance",
+    });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.container.appendChild(this.renderer.domElement);
 
-    this.postProcessing = new PostProcessingManager(this.renderer, this.scene, this.cameraSystem.camera, this.config.bloomIntensity);
+    this.postProcessing = new PostProcessingManager(
+      this.renderer,
+      this.scene,
+      this.cameraSystem.camera,
+      this.config.bloomIntensity,
+    );
 
     // Lighting
     this.scene.add(new THREE.AmbientLight(0xffffff, 0.4));
@@ -335,45 +373,72 @@ class VFXEngine {
     this.scene.add(this.gpuSparks.system);
     this.initInstancedParticles();
 
-    window.addEventListener('resize', this.handleResize);
+    window.addEventListener("resize", this.handleResize);
   }
 
   private initInstancedParticles() {
     const totalCount = this.config.particleCount * 5; // Main + Shards
-    
+
     const material = new THREE.MeshStandardMaterial({
-      color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2.0, roughness: 0.1, metalness: 0.9, transparent: true
+      color: 0xffffff,
+      emissive: 0xffffff,
+      emissiveIntensity: 2.0,
+      roughness: 0.1,
+      metalness: 0.9,
+      transparent: true,
     });
 
     this.instancedMesh = new THREE.InstancedMesh(this.geometries[0], material, totalCount);
     this.physicsPool = Array.from({ length: totalCount }, () => ({
-      active: false, pos: new THREE.Vector3(), vel: new THREE.Vector3(), rot: new THREE.Vector3(), 
-      rotVel: new THREE.Vector3(), scale: new THREE.Vector3(), type: 'shard'
+      active: false,
+      pos: new THREE.Vector3(),
+      vel: new THREE.Vector3(),
+      rot: new THREE.Vector3(),
+      rotVel: new THREE.Vector3(),
+      scale: new THREE.Vector3(),
+      type: "shard",
     }));
 
     // Hide all initially
     this.dummy.position.set(0, -999, 0);
     this.dummy.updateMatrix();
     for (let i = 0; i < totalCount; i++) this.instancedMesh.setMatrixAt(i, this.dummy.matrix);
-    
+
     this.scene.add(this.instancedMesh);
   }
 
   public emitBurst() {
     this.config.onStart?.();
-    this.config.hapticHook?.('launch');
-    this.config.soundHook?.('launch');
+    this.config.hapticHook?.("launch");
+    this.config.soundHook?.("launch");
 
     const spawn = (originX: number, velX: number, start: number, count: number) => {
       for (let i = 0; i < count; i++) {
         const p = this.physicsPool[start + i];
         p.active = true;
-        p.type = 'main';
-        p.scale.set(Math.random() * 0.5 + 0.3, Math.random() * 2.0 + 0.8, Math.random() * 0.5 + 0.3);
+        p.type = "main";
+        p.scale.set(
+          Math.random() * 0.5 + 0.3,
+          Math.random() * 2.0 + 0.8,
+          Math.random() * 0.5 + 0.3,
+        );
         p.pos.set(originX + (Math.random() - 0.5) * 2, -12, (Math.random() - 0.5) * 2);
-        p.vel.set((Math.random() * 0.4 + 0.2) * velX * 15, Math.random() * 10 + 15, (Math.random() - 0.5) * 5);
-        p.rotVel.set((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5);
-        this.instancedMesh.setColorAt(start + i, this.colorObj.setHex(this.config.colors[Math.floor(Math.random() * this.config.colors.length)]));
+        p.vel.set(
+          (Math.random() * 0.4 + 0.2) * velX * 15,
+          Math.random() * 10 + 15,
+          (Math.random() - 0.5) * 5,
+        );
+        p.rotVel.set(
+          (Math.random() - 0.5) * 5,
+          (Math.random() - 0.5) * 5,
+          (Math.random() - 0.5) * 5,
+        );
+        this.instancedMesh.setColorAt(
+          start + i,
+          this.colorObj.setHex(
+            this.config.colors[Math.floor(Math.random() * this.config.colors.length)],
+          ),
+        );
       }
     };
 
@@ -390,13 +455,15 @@ class VFXEngine {
       this.hasImpacted = true;
       this.targetTimeScale = this.config.slowMotionDilation; // Enter Matrix Mode
       this.cameraSystem.triggerImpact(this.config.cameraShakeStrength);
-      
+
       this.config.onImpact?.();
-      this.config.hapticHook?.('impact');
-      this.config.soundHook?.('impact');
+      this.config.hapticHook?.("impact");
+      this.config.soundHook?.("impact");
 
       // Timeline Event: Exit slowmo
-      setTimeout(() => { this.targetTimeScale = 1.0; }, 800);
+      setTimeout(() => {
+        this.targetTimeScale = 1.0;
+      }, 800);
     }
 
     p.active = false;
@@ -406,7 +473,12 @@ class VFXEngine {
 
     // Eject GPU Sparks
     this.instancedMesh.getColorAt(index, this.colorObj);
-    this.gpuSparks.emit(p.pos, Math.floor(20 * this.performanceMonitor.qualityScale), this.elapsedTime, this.colorObj);
+    this.gpuSparks.emit(
+      p.pos,
+      Math.floor(20 * this.performanceMonitor.qualityScale),
+      this.elapsedTime,
+      this.colorObj,
+    );
 
     // Shards
     let spawned = 0;
@@ -415,9 +487,13 @@ class VFXEngine {
       const shard = this.physicsPool[i];
       if (!shard.active) {
         shard.active = true;
-        shard.type = 'shard';
+        shard.type = "shard";
         shard.pos.copy(p.pos);
-        shard.vel.set((Math.random() - 0.5) * 10, Math.random() * 8 + 2, (Math.random() - 0.5) * 10);
+        shard.vel.set(
+          (Math.random() - 0.5) * 10,
+          Math.random() * 8 + 2,
+          (Math.random() - 0.5) * 10,
+        );
         shard.scale.set(0.2, 0.2, 0.2);
         this.instancedMesh.setColorAt(i, this.colorObj);
         spawned++;
@@ -430,7 +506,7 @@ class VFXEngine {
     this.animationFrameId = requestAnimationFrame(this.animate);
     const rawDelta = this.clock.getDelta();
     this.elapsedTime += rawDelta;
-    
+
     this.performanceMonitor.update(this.config.enableGPUPerformanceScaling);
 
     // Cinematic Spring Easing for time dilation
@@ -462,7 +538,7 @@ class VFXEngine {
       const floorY = -(Math.tan(fovRad) * depth) + 0.5;
 
       if (p.pos.y <= floorY && p.vel.y < 0) {
-        if (p.type === 'main') {
+        if (p.type === "main") {
           this.handleImpact(i, p);
           continue; // Skip matrix update, it's dead
         } else {
@@ -480,12 +556,12 @@ class VFXEngine {
       if (speed > 2.0) {
         const velNorm = p.vel.clone().normalize();
         this.dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), velNorm);
-        this.dummy.scale.set(p.scale.x, p.scale.y + (speed * 0.05), p.scale.z); // Stretch
+        this.dummy.scale.set(p.scale.x, p.scale.y + speed * 0.05, p.scale.z); // Stretch
       } else {
         this.dummy.rotation.set(p.rot.x, p.rot.y, p.rot.z);
         this.dummy.scale.copy(p.scale);
       }
-      
+
       this.dummy.updateMatrix();
       this.instancedMesh.setMatrixAt(i, this.dummy.matrix);
     }
@@ -504,9 +580,13 @@ class VFXEngine {
 
   public dispose() {
     cancelAnimationFrame(this.animationFrameId);
-    window.removeEventListener('resize', this.handleResize);
-    this.geometries.forEach(g => g.dispose());
-    this.instancedMesh.material.dispose();
+    window.removeEventListener("resize", this.handleResize);
+    this.geometries.forEach((g) => g.dispose());
+    if (Array.isArray(this.instancedMesh.material)) {
+      this.instancedMesh.material.forEach((material) => material.dispose());
+    } else {
+      this.instancedMesh.material.dispose();
+    }
     this.gpuSparks.system.geometry.dispose();
     (this.gpuSparks.system.material as THREE.Material).dispose();
     this.renderer.dispose();
@@ -528,4 +608,3 @@ export const triggerXpConfetti = (customOptions?: Partial<VFXOptions>) => {
     engine.dispose();
   }, customOptions?.duration || DEFAULT_OPTIONS.duration);
 };
-                                                                      

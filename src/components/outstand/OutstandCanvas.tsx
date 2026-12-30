@@ -41,28 +41,15 @@ function Scene({ accent, active, reducedMotion }: Required<Props>) {
     <group ref={group} scale={active ? 1.04 : 0.92}>
       <mesh>
         <icosahedronGeometry args={[1.18, 1]} />
-        <meshBasicMaterial
-          color={accent}
-          wireframe
-          transparent
-          opacity={active ? 0.32 : 0.18}
-        />
+        <meshBasicMaterial color={accent} wireframe transparent opacity={active ? 0.32 : 0.18} />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[1.48, 0.012, 6, 56]} />
-        <meshBasicMaterial
-          color={accent}
-          transparent
-          opacity={active ? 0.55 : 0.28}
-        />
+        <meshBasicMaterial color={accent} transparent opacity={active ? 0.55 : 0.28} />
       </mesh>
       <mesh rotation={[0.4, 0.8, 0]}>
         <torusGeometry args={[1.7, 0.008, 6, 56]} />
-        <meshBasicMaterial
-          color="#a5b4fc"
-          transparent
-          opacity={active ? 0.3 : 0.14}
-        />
+        <meshBasicMaterial color="#a5b4fc" transparent opacity={active ? 0.3 : 0.14} />
       </mesh>
       <points>
         <bufferGeometry>

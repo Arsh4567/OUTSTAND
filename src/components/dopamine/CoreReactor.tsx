@@ -1,7 +1,15 @@
 import React, { useEffect, useRef } from "react";
 import { motion, animate } from "framer-motion";
 
-export function CoreReactor({ score, color, label }: { score: number; color: string; label: string }) {
+export function CoreReactor({
+  score,
+  color,
+  label,
+}: {
+  score: number;
+  color: string;
+  label: string;
+}) {
   const radius = 90;
   const stroke = 16;
   const normalizedRadius = radius - stroke * 2;

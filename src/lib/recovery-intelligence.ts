@@ -1,4 +1,10 @@
-export type RecoverySignal = "underestimated" | "overloaded" | "low_consistency" | "late_day_slippage" | "difficulty_spike" | "insufficient_data";
+export type RecoverySignal =
+  | "underestimated"
+  | "overloaded"
+  | "low_consistency"
+  | "late_day_slippage"
+  | "difficulty_spike"
+  | "insufficient_data";
 
 export type RecoveryInput = {
   plannedTasks: number;
@@ -55,17 +61,24 @@ export function buildRecoveryPlan(input: RecoveryInput): RecoveryPlan {
     insights.push({
       signal: "insufficient_data",
       title: "The pattern is still forming",
-      explanation: "There is not enough recent execution history to make a strong diagnosis without overfitting to a bad day.",
+      explanation:
+        "There is not enough recent execution history to make a strong diagnosis without overfitting to a bad day.",
       action: "Keep the next schedule small and collect a few more clean execution days",
       confidence: "low",
     });
   }
 
-  if (plannedMinutes > 0 && completedMinutes / plannedMinutes < 0.7 && plannedTasks > 0 && completionRate >= 0.7) {
+  if (
+    plannedMinutes > 0 &&
+    completedMinutes / plannedMinutes < 0.7 &&
+    plannedTasks > 0 &&
+    completionRate >= 0.7
+  ) {
     insights.push({
       signal: "underestimated",
       title: "Time estimates look optimistic",
-      explanation: "Task completion is relatively strong, but delivered minutes are lagging the amount of time planned. The workload is likely taking longer than the estimate suggests.",
+      explanation:
+        "Task completion is relatively strong, but delivered minutes are lagging the amount of time planned. The workload is likely taking longer than the estimate suggests.",
       action: "Increase future estimates before increasing workload",
       confidence: confidence(daysObserved, 0.78),
     });
@@ -75,7 +88,8 @@ export function buildRecoveryPlan(input: RecoveryInput): RecoveryPlan {
     insights.push({
       signal: "overloaded",
       title: "The daily load is too aggressive",
-      explanation: "Less than half of planned work is being completed. Adding more tasks would compound the backlog instead of fixing the execution problem.",
+      explanation:
+        "Less than half of planned work is being completed. Adding more tasks would compound the backlog instead of fixing the execution problem.",
       action: "Cut non-essential tasks and protect the top two outcomes",
       confidence: confidence(daysObserved, 0.9),
     });
@@ -85,7 +99,8 @@ export function buildRecoveryPlan(input: RecoveryInput): RecoveryPlan {
     insights.push({
       signal: "low_consistency",
       title: "Consistency is the constraint",
-      explanation: "A meaningful share of recent days contains little or no completed work, so the schedule needs a lower activation cost before it needs more ambition.",
+      explanation:
+        "A meaningful share of recent days contains little or no completed work, so the schedule needs a lower activation cost before it needs more ambition.",
       action: "Use a minimum viable day with one required outcome",
       confidence: confidence(daysObserved, Math.min(1, missedDays / Math.max(1, daysObserved))),
     });
@@ -95,7 +110,8 @@ export function buildRecoveryPlan(input: RecoveryInput): RecoveryPlan {
     insights.push({
       signal: "difficulty_spike",
       title: "Recent work is harder than the baseline",
-      explanation: "Recent difficulty is materially higher than the observed baseline, which can make otherwise reasonable workloads fail.",
+      explanation:
+        "Recent difficulty is materially higher than the observed baseline, which can make otherwise reasonable workloads fail.",
       action: "Sequence one easier warm-up before the hardest required block",
       confidence: confidence(daysObserved, Math.min(1, difficultyDelta / 2)),
     });
@@ -105,31 +121,56 @@ export function buildRecoveryPlan(input: RecoveryInput): RecoveryPlan {
     insights.push({
       signal: "late_day_slippage",
       title: "No dominant failure pattern yet",
-      explanation: "Recent execution does not show a strong single bottleneck. Preserve the current structure and keep collecting signal.",
+      explanation:
+        "Recent execution does not show a strong single bottleneck. Preserve the current structure and keep collecting signal.",
       action: "Keep the plan stable and review after the next execution cycle",
       confidence: confidence(daysObserved, 0.35),
     });
   }
 
   const ranked = [...insights].sort((a, b) => {
-    const score = (item: RecoveryInsight) => ({ overloaded: 5, low_consistency: 4, underestimated: 3, difficulty_spike: 2, insufficient_data: 1, late_day_slippage: 0 }[item.signal]);
+    const score = (item: RecoveryInsight) =>
+      ({
+        overloaded: 5,
+        low_consistency: 4,
+        underestimated: 3,
+        difficulty_spike: 2,
+        insufficient_data: 1,
+        late_day_slippage: 0,
+      })[item.signal];
     return score(b) - score(a);
   });
   const primaryInsight = ranked[0];
-  const shouldRecover = completionRate < 0.75 || minuteRate < 0.7 || primaryInsight.signal === "low_consistency";
-  const focusTasks = shouldRecover ? Math.max(1, Math.min(2, plannedTasks || 1)) : Math.max(1, Math.min(3, plannedTasks || 1));
+  const shouldRecover =
+    completionRate < 0.75 || minuteRate < 0.7 || primaryInsight.signal === "low_consistency";
+  const focusTasks = shouldRecover
+    ? Math.max(1, Math.min(2, plannedTasks || 1))
+    : Math.max(1, Math.min(3, plannedTasks || 1));
   const maxMinutes = shouldRecover
-    ? Math.max(25, Math.min(120, Math.round((completedMinutes || plannedMinutes || 60) * 0.75 / 5) * 5))
-    : Math.max(30, Math.min(150, Math.round((plannedMinutes || 60) * 0.9 / 5) * 5));
+    ? Math.max(
+        25,
+        Math.min(120, Math.round(((completedMinutes || plannedMinutes || 60) * 0.75) / 5) * 5),
+      )
+    : Math.max(30, Math.min(150, Math.round(((plannedMinutes || 60) * 0.9) / 5) * 5));
 
   return {
     shouldRecover,
-    summary: shouldRecover ? `Recovery mode is recommended: ${primaryInsight.title.toLowerCase()}.` : "Execution is stable enough to keep the current workload.",
+    summary: shouldRecover
+      ? `Recovery mode is recommended: ${primaryInsight.title.toLowerCase()}.`
+      : "Execution is stable enough to keep the current workload.",
     focusTasks,
     maxMinutes,
     steps: shouldRecover
-      ? ["Keep only the highest-impact required outcome", `Cap the recovery block at about ${maxMinutes} minutes`, "Defer low-value work instead of carrying it forward unchanged"]
-      : ["Keep the current workload", "Protect the next required block", "Re-evaluate after another completed cycle"],
+      ? [
+          "Keep only the highest-impact required outcome",
+          `Cap the recovery block at about ${maxMinutes} minutes`,
+          "Defer low-value work instead of carrying it forward unchanged",
+        ]
+      : [
+          "Keep the current workload",
+          "Protect the next required block",
+          "Re-evaluate after another completed cycle",
+        ],
     primaryInsight,
     insights: ranked,
   };

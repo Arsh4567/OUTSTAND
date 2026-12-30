@@ -182,6 +182,10 @@ function RootComponent() {
     let cancelled = false;
     let registration: ServiceWorkerRegistration | undefined;
 
+    const applyController = () => {
+      if (!cancelled) window.dispatchEvent(new CustomEvent("outstand:service-worker-ready"));
+    };
+
     const register = async () => {
       try {
         registration = await navigator.serviceWorker.register("/sw.js", {
@@ -191,9 +195,6 @@ function RootComponent() {
         if (cancelled) return;
         await registration.update().catch(() => undefined);
 
-        const applyController = () => {
-          if (!cancelled) window.dispatchEvent(new CustomEvent("outstand:service-worker-ready"));
-        };
         if (navigator.serviceWorker.controller) applyController();
         navigator.serviceWorker.addEventListener("controllerchange", applyController);
       } catch (error) {
@@ -201,12 +202,14 @@ function RootComponent() {
       }
     };
 
-    const idleWindow = window as Window & { requestIdleCallback?: (callback: () => void) => number };
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void) => number;
+    };
     if (typeof idleWindow.requestIdleCallback === "function") {
       const id = idleWindow.requestIdleCallback(register);
       return () => {
         cancelled = true;
-        navigator.serviceWorker.removeEventListener("controllerchange", () => undefined);
+        navigator.serviceWorker.removeEventListener("controllerchange", applyController);
         if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(id);
         void registration;
       };
@@ -215,7 +218,9 @@ function RootComponent() {
     const timeout = window.setTimeout(register, 0);
     return () => {
       cancelled = true;
+      navigator.serviceWorker.removeEventListener("controllerchange", applyController);
       window.clearTimeout(timeout);
+      void registration;
     };
   }, []);
 

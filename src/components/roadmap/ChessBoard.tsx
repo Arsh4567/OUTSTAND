@@ -1,8 +1,7 @@
-// @ts-nocheck
 import { Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Chessboard } from "react-chessboard";
-import { Chess } from "chess.js";
+import { Chess, type Square } from "chess.js";
 
 type Props = {
   fen: string;
@@ -15,8 +14,12 @@ const BOARD_ID = "outstand-chess-analysis";
 
 function squareStyle(square: string, selected: string | null, legalTargets: string[]) {
   if (selected === square) return { background: "rgba(34, 211, 238, .38)" };
-  if (legalTargets.includes(square)) return { background: "radial-gradient(circle, rgba(34, 211, 238, .58) 0 16%, rgba(34, 211, 238, 0) 18%)" };
-  return undefined;
+  if (legalTargets.includes(square))
+    return {
+      background:
+        "radial-gradient(circle, rgba(34, 211, 238, .58) 0 16%, rgba(34, 211, 238, 0) 18%)",
+    };
+  return {};
 }
 
 export function ChessBoard({ fen, orientation = "white", onMove, disabled = false }: Props) {
@@ -49,7 +52,7 @@ export function ChessBoard({ fen, orientation = "white", onMove, disabled = fals
     if (!selected) return [];
     try {
       const game = new Chess(position);
-      return game.moves({ square: selected as any, verbose: true }).map((move) => move.to);
+      return game.moves({ square: selected as Square, verbose: true }).map((move) => move.to);
     } catch {
       return [];
     }
@@ -96,19 +99,30 @@ export function ChessBoard({ fen, orientation = "white", onMove, disabled = fals
     }
   };
 
-  const handleDrop = async (source: string, target: string) => commitMove(source, target);
+  const handleDrop = (source: string, target: string | null) => {
+    if (!target || disabled || busy) return false;
+    const game = new Chess(position);
+    try {
+      const move = game.move({ from: source, to: target, promotion: "q" });
+      if (!move) return false;
+    } catch {
+      return false;
+    }
+    void commitMove(source, target);
+    return true;
+  };
 
   const handleSquareClick = async (square: string) => {
     if (disabled || busy) return;
 
-    if (selected && legalTargets.includes(square)) {
+    if (selected && legalTargets.includes(square as Square)) {
       await commitMove(selected, square);
       return;
     }
 
     try {
       const game = new Chess(position);
-      const piece = game.get(square as any);
+      const piece = game.get(square as Square);
       const ownedByTurn = piece?.color === game.turn();
       setSelected(piece && ownedByTurn ? square : null);
     } catch {
@@ -119,33 +133,49 @@ export function ChessBoard({ fen, orientation = "white", onMove, disabled = fals
   const board = (
     <div className="relative overflow-hidden rounded-[1.35rem] border border-white/[0.08] bg-slate-950/95 shadow-[0_30px_90px_-65px_rgba(34,211,238,.65)]">
       <Chessboard
-        id={BOARD_ID}
-        position={position}
-        boardOrientation={orientation}
-        arePiecesDraggable={!disabled && !busy}
-        onPieceDrop={(source, target) => handleDrop(source, target)}
-        onSquareClick={(square) => void handleSquareClick(square)}
-        customSquareStyles={{
-          ...(lastMove ? {
-            [lastMove.from]: { backgroundColor: "rgba(250, 204, 21, .16)" },
-            [lastMove.to]: { backgroundColor: "rgba(250, 204, 21, .25)" },
-          } : {}),
-          ...(selected ? { [selected]: { backgroundColor: "rgba(34, 211, 238, .34)" } } : {}),
-          ...Object.fromEntries(legalTargets.map((square) => [square, squareStyle(square, selected, legalTargets)])),
+        options={{
+          id: BOARD_ID,
+          position,
+          boardOrientation: orientation,
+          allowDragging: !disabled && !busy,
+          onPieceDrop: ({ sourceSquare, targetSquare }) => handleDrop(sourceSquare, targetSquare),
+          onSquareClick: ({ square }) => void handleSquareClick(square),
+          squareStyles: {
+            ...(lastMove
+              ? {
+                  [lastMove.from]: { backgroundColor: "rgba(250, 204, 21, .16)" },
+                  [lastMove.to]: { backgroundColor: "rgba(250, 204, 21, .25)" },
+                }
+              : {}),
+            ...(selected ? { [selected]: { backgroundColor: "rgba(34, 211, 238, .34)" } } : {}),
+            ...Object.fromEntries(
+              legalTargets.map((square) => [square, squareStyle(square, selected, legalTargets)]),
+            ),
+          },
+          boardStyle: { borderRadius: 20 },
+          lightSquareStyle: { backgroundColor: "#d8dee7" },
+          darkSquareStyle: { backgroundColor: "#5d7892" },
         }}
-        customBoardStyle={{ borderRadius: 20 }}
-        customLightSquareStyle={{ backgroundColor: "#d8dee7" }}
-        customDarkSquareStyle={{ backgroundColor: "#5d7892" }}
       />
       <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-        {busy ? <span className="rounded-full border border-cyan-200/15 bg-slate-950/80 px-2.5 py-1 text-[9px] font-black uppercase tracking-[.16em] text-cyan-100/80 backdrop-blur">Checking move…</span> : <span />}
+        {busy ? (
+          <span className="rounded-full border border-cyan-200/15 bg-slate-950/80 px-2.5 py-1 text-[9px] font-black uppercase tracking-[.16em] text-cyan-100/80 backdrop-blur">
+            Checking move…
+          </span>
+        ) : (
+          <span />
+        )}
         <button
           type="button"
           onClick={() => setFullscreen((value) => !value)}
           aria-label={fullscreen ? "Exit fullscreen board" : "Open fullscreen board"}
           className="pointer-events-auto grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-slate-950/80 text-slate-300 shadow-lg backdrop-blur transition hover:border-cyan-200/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200"
         >
-          {fullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+          {fullscreen ? (
+            <Minimize2 className="h-3.5 w-3.5" />
+          ) : (
+            <Maximize2 className="h-3.5 w-3.5" />
+          )}
         </button>
       </div>
     </div>

@@ -11,12 +11,7 @@ export type PositiveKey =
   | "sunlight";
 
 export type NegativeKey =
-  | "scrolling"
-  | "broke_focus"
-  | "skipped_habits"
-  | "slept_late"
-  | "missed_reflection"
-  | "snoozed";
+  "scrolling" | "broke_focus" | "skipped_habits" | "slept_late" | "missed_reflection" | "snoozed";
 
 export const POSITIVES: {
   key: PositiveKey;

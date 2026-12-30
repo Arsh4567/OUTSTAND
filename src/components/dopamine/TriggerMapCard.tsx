@@ -37,7 +37,15 @@ export function TriggerMapCard({ logs }: { logs: DailyLog[] }) {
   if (!recorded.length) {
     return (
       <section className="rounded-[2rem] border border-cyan-400/15 bg-cyan-950/10 p-6 shadow-2xl sm:p-8">
-        <div className="flex items-center gap-3"><Sparkles className="h-5 w-5 text-cyan-300" /><div><h2 className="text-xl font-black">Your trigger map</h2><p className="text-sm text-slate-500">OUTSTAND needs a few logged days to discover your patterns.</p></div></div>
+        <div className="flex items-center gap-3">
+          <Sparkles className="h-5 w-5 text-cyan-300" />
+          <div>
+            <h2 className="text-xl font-black">Your trigger map</h2>
+            <p className="text-sm text-slate-500">
+              OUTSTAND needs a few logged days to discover your patterns.
+            </p>
+          </div>
+        </div>
       </section>
     );
   }
@@ -45,19 +53,62 @@ export function TriggerMapCard({ logs }: { logs: DailyLog[] }) {
   return (
     <section className="rounded-[2rem] border border-cyan-400/15 bg-cyan-950/10 p-6 shadow-2xl sm:p-8">
       <div className="mb-6 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3"><div className="rounded-xl border border-cyan-400/20 bg-cyan-400/10 p-2.5"><Sparkles className="h-4 w-4 text-cyan-300" /></div><div><h2 className="text-xl font-black">Your trigger map</h2><p className="text-sm text-slate-500">Patterns found across {recorded.length} logged days.</p></div></div>
-        <span className="hidden rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[10px] font-black uppercase tracking-widest text-slate-500 sm:block">Pattern engine</span>
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/10 p-2.5">
+            <Sparkles className="h-4 w-4 text-cyan-300" />
+          </div>
+          <div>
+            <h2 className="text-xl font-black">Your trigger map</h2>
+            <p className="text-sm text-slate-500">
+              Patterns found across {recorded.length} logged days.
+            </p>
+          </div>
+        </div>
+        <span className="hidden rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[10px] font-black uppercase tracking-widest text-slate-500 sm:block">
+          Pattern engine
+        </span>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-rose-400/10 bg-black/20 p-5">
-          <div className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-rose-300"><AlertTriangle className="h-4 w-4" /> Friction trigger</div>
-          {trigger?.all ? <><div className="text-lg font-black">{trigger.emoji} {trigger.label}</div><p className="mt-2 text-sm leading-6 text-slate-400">Appeared on {trigger.all} of your logged days and on {trigger.low} low-momentum days.</p><div className="mt-4 flex items-center gap-2 text-xs font-bold text-rose-200"><ArrowDown className="h-4 w-4" /> {pct(trigger.low, lowDays.length)}% of low days</div></> : <p className="text-sm text-slate-400">No recurring friction trigger yet.</p>}
+          <div className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-rose-300">
+            <AlertTriangle className="h-4 w-4" /> Friction trigger
+          </div>
+          {trigger?.all ? (
+            <>
+              <div className="text-lg font-black">
+                {trigger.emoji} {trigger.label}
+              </div>
+              <p className="mt-2 text-sm leading-6 text-slate-400">
+                Appeared on {trigger.all} of your logged days and on {trigger.low} low-momentum
+                days.
+              </p>
+              <div className="mt-4 flex items-center gap-2 text-xs font-bold text-rose-200">
+                <ArrowDown className="h-4 w-4" /> {pct(trigger.low, lowDays.length)}% of low days
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-slate-400">No recurring friction trigger yet.</p>
+          )}
         </div>
 
         <div className="rounded-2xl border border-emerald-400/10 bg-black/20 p-5">
-          <div className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-emerald-300"><Zap className="h-4 w-4" /> Momentum accelerator</div>
-          {accelerator?.all ? <><div className="text-lg font-black">{accelerator.key.replaceAll("_", " ")}</div><p className="mt-2 text-sm leading-6 text-slate-400">This action showed up on {accelerator.high} high-momentum days.</p><div className="mt-4 flex items-center gap-2 text-xs font-bold text-emerald-200"><ArrowRight className="h-4 w-4" /> Keep repeating it</div></> : <p className="text-sm text-slate-400">No recurring accelerator yet.</p>}
+          <div className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-emerald-300">
+            <Zap className="h-4 w-4" /> Momentum accelerator
+          </div>
+          {accelerator?.all ? (
+            <>
+              <div className="text-lg font-black">{accelerator.key.replaceAll("_", " ")}</div>
+              <p className="mt-2 text-sm leading-6 text-slate-400">
+                This action showed up on {accelerator.high} high-momentum days.
+              </p>
+              <div className="mt-4 flex items-center gap-2 text-xs font-bold text-emerald-200">
+                <ArrowRight className="h-4 w-4" /> Keep repeating it
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-slate-400">No recurring accelerator yet.</p>
+          )}
         </div>
       </div>
     </section>

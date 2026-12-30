@@ -38,7 +38,8 @@ function AuthCallbackPage() {
 
         const { data, error: sessionError } = await supabase.auth.getSession();
         if (sessionError) throw sessionError;
-        if (!data.session) throw new Error("No active session was created. Please try signing in again.");
+        if (!data.session)
+          throw new Error("No active session was created. Please try signing in again.");
 
         if (active) {
           window.history.replaceState({}, document.title, "/auth/callback");
@@ -46,7 +47,8 @@ function AuthCallbackPage() {
         }
       } catch (err) {
         console.error("OAuth callback failed", err);
-        if (active) setError(err instanceof Error ? err.message : "Sign-in could not be completed.");
+        if (active)
+          setError(err instanceof Error ? err.message : "Sign-in could not be completed.");
       }
     };
 

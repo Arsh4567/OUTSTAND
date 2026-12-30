@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { buildAdaptiveRecommendation, type AdaptiveInput, type AdaptiveRecommendation } from "@/lib/adaptive-planning";
+import {
+  buildAdaptiveRecommendation,
+  type AdaptiveInput,
+  type AdaptiveRecommendation,
+} from "@/lib/adaptive-planning";
 
 type Snapshot = {
   id: string;
@@ -33,12 +37,19 @@ export function useAdaptivePlanning(roadmapId: string | undefined, input: Adapti
     const next = buildAdaptiveRecommendation(input);
     setRecommendation(next);
 
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { setLoading(false); return; }
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session) {
+      setLoading(false);
+      return;
+    }
 
     const { data } = await supabase
       .from("roadmap_adaptation_snapshots" as never)
-      .select("id, generated_at, status, completion_pct, pace_ratio, remaining_required, available_days, recommendation")
+      .select(
+        "id, generated_at, status, completion_pct, pace_ratio, remaining_required, available_days, recommendation",
+      )
       .eq("roadmap_id" as never, roadmapId)
       .eq("user_id" as never, session.user.id)
       .order("generated_at", { ascending: false })
@@ -49,37 +60,47 @@ export function useAdaptivePlanning(roadmapId: string | undefined, input: Adapti
     setLoading(false);
   }, [roadmapId, input]);
 
-  useEffect(() => { void analyze(); }, [analyze]);
+  useEffect(() => {
+    void analyze();
+  }, [analyze]);
 
   const saveInsight = useCallback(async () => {
     if (!roadmapId || !recommendation) return false;
     setSaving(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) return false;
-      const { data, error } = await supabase.from("roadmap_adaptation_snapshots" as never).insert({
-        user_id: session.user.id,
-        roadmap_id: roadmapId,
-        status: recommendation.status,
-        completion_pct: recommendation.completionPct,
-        pace_ratio: recommendation.paceRatio,
-        remaining_required: recommendation.remainingRequired,
-        available_days: recommendation.availableDays,
-        recommendation: {
-          headline: recommendation.headline,
-          explanation: recommendation.explanation,
-          action: recommendation.action,
-          expectedCompletionPct: recommendation.expectedCompletionPct,
-          variancePct: recommendation.variancePct,
-          confidence: recommendation.confidence,
-          modelVersion: "adaptive-v2",
-        },
-        accepted_at: new Date().toISOString(),
-      } as never).select().single();
+      const { data, error } = await supabase
+        .from("roadmap_adaptation_snapshots" as never)
+        .insert({
+          user_id: session.user.id,
+          roadmap_id: roadmapId,
+          status: recommendation.status,
+          completion_pct: recommendation.completionPct,
+          pace_ratio: recommendation.paceRatio,
+          remaining_required: recommendation.remainingRequired,
+          available_days: recommendation.availableDays,
+          recommendation: {
+            headline: recommendation.headline,
+            explanation: recommendation.explanation,
+            action: recommendation.action,
+            expectedCompletionPct: recommendation.expectedCompletionPct,
+            variancePct: recommendation.variancePct,
+            confidence: recommendation.confidence,
+            modelVersion: "adaptive-v2",
+          },
+          accepted_at: new Date().toISOString(),
+        } as never)
+        .select()
+        .single();
       if (error) return false;
       setLatest(data as Snapshot);
       return true;
-    } finally { setSaving(false); }
+    } finally {
+      setSaving(false);
+    }
   }, [roadmapId, recommendation]);
 
   return { recommendation, latest, loading, saving, refresh: analyze, saveInsight };

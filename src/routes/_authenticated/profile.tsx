@@ -5,7 +5,10 @@ export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
       { title: "Profile — OUTSTAND" },
-      { name: "description", content: "Your OUTSTAND identity, progress, social profile, and recent activity." },
+      {
+        name: "description",
+        content: "Your OUTSTAND identity, progress, social profile, and recent activity.",
+      },
     ],
   }),
   component: ProfileSocialActions,

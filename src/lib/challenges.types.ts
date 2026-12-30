@@ -18,53 +18,64 @@ export type UserId = string & { readonly __brand: unique symbol };
 // Exporting as const arrays allows us to derive types AND use them in UI dropdowns/filters.
 
 export const CHALLENGE_CATEGORIES = [
-  "Focus", "Knowledge", "Fitness", "Mindset", 
-  "Phone Detox", "Productivity", "Discipline", "Social"
+  "Focus",
+  "Knowledge",
+  "Fitness",
+  "Mindset",
+  "Phone Detox",
+  "Productivity",
+  "Discipline",
+  "Social",
 ] as const;
-export type ChallengeCategory = typeof CHALLENGE_CATEGORIES[number];
+export type ChallengeCategory = (typeof CHALLENGE_CATEGORIES)[number];
 
 export const CHALLENGE_DIFFICULTIES = ["Easy", "Medium", "Hard", "Extreme", "Master"] as const;
-export type ChallengeDifficulty = typeof CHALLENGE_DIFFICULTIES[number];
+export type ChallengeDifficulty = (typeof CHALLENGE_DIFFICULTIES)[number];
 
 export const CHALLENGE_RARITIES = [
-  "Common", "Uncommon", "Rare", "Epic", 
-  "Legendary", "Mythic", "Divine"
+  "Common",
+  "Uncommon",
+  "Rare",
+  "Epic",
+  "Legendary",
+  "Mythic",
+  "Divine",
 ] as const;
-export type ChallengeRarity = typeof CHALLENGE_RARITIES[number];
+export type ChallengeRarity = (typeof CHALLENGE_RARITIES)[number];
 
 export const TIME_WINDOWS = ["Morning", "Afternoon", "Evening", "Anytime"] as const;
-export type ChallengeTimeWindow = typeof TIME_WINDOWS[number];
+export type ChallengeTimeWindow = (typeof TIME_WINDOWS)[number];
 
 export const ACTION_TYPES = [
-  "Timer",      // Strict Pomodoro/Countdown
-  "Toggle",     // Instant tap-to-complete
+  "Timer", // Strict Pomodoro/Countdown
+  "Toggle", // Instant tap-to-complete
   "Reflection", // Deep journal/text entry
-  "ZenMode"     // Lock-screen mode requiring device inactivity
+  "ZenMode", // Lock-screen mode requiring device inactivity
 ] as const;
-export type ChallengeActionType = typeof ACTION_TYPES[number];
+export type ChallengeActionType = (typeof ACTION_TYPES)[number];
 
 export const DOPAMINE_YIELDS = ["Low", "Medium", "High", "Reset", "Surge"] as const;
-export type DopamineYield = typeof DOPAMINE_YIELDS[number];
-
+export type DopamineYield = (typeof DOPAMINE_YIELDS)[number];
 
 // ---------------------------------------------------------------------------
 // 3. DESIGN SYSTEM & VFX TOKENS
 // ---------------------------------------------------------------------------
 
-export type ThemeName = "Ocean" | "Forest" | "Galaxy" | "Sunset" | "Volcano" | "Royal" | "Ice" | "Neon" | "Void";
+export type ThemeName =
+  "Ocean" | "Forest" | "Galaxy" | "Sunset" | "Volcano" | "Royal" | "Ice" | "Neon" | "Void";
 
 export interface ChallengeTheme {
   name: ThemeName;
-  
+
   /** Tailwind v4 Utility Classes */
-  bgGradient: string;     // Outer card gradient (e.g., 'from-indigo-950 via-slate-900 to-slate-950')
-  borderGlow: string;     // Hover state shadow (e.g., 'hover:shadow-[0_0_30px_var(--color-primary)]')
-  iconContainer: string;  // Background/border for the emoji (e.g., 'bg-indigo-500/10 border-indigo-500/20')
-  badgeColor: string;     // Rarity text color (e.g., 'text-indigo-400')
-  
+  bgGradient: string; // Outer card gradient (e.g., 'from-indigo-950 via-slate-900 to-slate-950')
+  borderGlow: string; // Hover state shadow (e.g., 'hover:shadow-[0_0_30px_var(--color-primary)]')
+  iconContainer: string; // Background/border for the emoji (e.g., 'bg-indigo-500/10 border-indigo-500/20')
+  badgeColor: string; // Rarity text color (e.g., 'text-indigo-400')
+
   /** Framer Motion / Canvas VFX Engine Cues */
   particleColors: string[]; // Hex codes for confetti/sparks (e.g., ['#6366f1', '#a855f7'])
-  
+
   /** Determines if a full-screen cinematic sequence plays on unlock/completion */
   cinematicVFX?: "none" | "aurora_burst" | "cosmic_shockwave" | "divine_light";
 }
@@ -75,11 +86,10 @@ export interface AudioEngineCues {
 }
 
 export interface HapticEngineCues {
-  onStart?: "light" | "medium";
+  onStart?: "light" | "medium" | "heavy";
   onTick?: "light"; // For timers (e.g., every 5 minutes)
-  onComplete: "success" | "heavy" | "cinematic_rumble";
+  onComplete: "light" | "success" | "heavy" | "cinematic_rumble";
 }
-
 
 // ---------------------------------------------------------------------------
 // 4. MODULAR CHALLENGE DOMAIN COMPOSITION
@@ -129,33 +139,30 @@ export interface ChallengePresentation {
  * @description The master entity representing a gamified task within the Outstand ecosystem.
  * Composed of modular interfaces for strict separation of concerns.
  */
-export interface OutstandChallenge extends 
-  ChallengeCore, 
-  ChallengeRules, 
-  ChallengeGamification, 
-  ChallengePresentation {}
-
+export interface OutstandChallenge
+  extends ChallengeCore, ChallengeRules, ChallengeGamification, ChallengePresentation {}
 
 // ---------------------------------------------------------------------------
 // 5. USER PROGRESSION & TELEMETRY
 // ---------------------------------------------------------------------------
 
-export type ChallengeStatus = "locked" | "available" | "active" | "completed" | "skipped" | "failed";
+export type ChallengeStatus =
+  "locked" | "available" | "active" | "completed" | "skipped" | "failed";
 
 export interface UserChallengeProgress {
   challengeId: ChallengeId | string;
   status: ChallengeStatus;
-  
-  /** 
-   * High-fidelity Telemetry 
+
+  /**
+   * High-fidelity Telemetry
    * Essential for ML/Algorithm tracking to know what users actually engage with.
    */
-  startedAt?: string;   // ISO 8601
+  startedAt?: string; // ISO 8601
   completedAt?: string; // ISO 8601
   actualTimeSpentSeconds?: number; // How long it *actually* took them
-  interruptionCount?: number;      // How many times they left the app during a timer
-  
+  interruptionCount?: number; // How many times they left the app during a timer
+
   /** Progression & Anti-Repetition */
   timesCompleted: number;
-  lastSeenAt: string;   // ISO 8601
+  lastSeenAt: string; // ISO 8601
 }

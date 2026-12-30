@@ -33,7 +33,10 @@ export function useFocusTimer(onSuccessSync?: (durationMinutes: number) => void)
       setDurationMs(savedDuration);
       setRemainingMs(savedDuration);
     }
-    if (!savedEnd || !savedDuration) return () => { mountedRef.current = false; };
+    if (!savedEnd || !savedDuration)
+      return () => {
+        mountedRef.current = false;
+      };
     const remaining = savedEnd - Date.now();
     if (remaining > 0) {
       setDurationMs(savedDuration);
@@ -46,22 +49,33 @@ export function useFocusTimer(onSuccessSync?: (durationMinutes: number) => void)
       setRemainingMs(0);
       setState("completed");
     }
-    return () => { mountedRef.current = false; };
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
 
-  const setDuration = useCallback((minutes: number) => {
-    if ((state !== "idle" && state !== "paused" && state !== "completed") || !Number.isFinite(minutes) || minutes <= 0 || minutes > 240) return;
-    const ms = Math.round(minutes * 60 * 1000);
-    durationRef.current = ms;
-    setDurationMs(ms);
-    setRemainingMs(ms);
-    setEndTime(null);
-    setState("idle");
-    setSaveError(null);
-    completionHandledRef.current = false;
-    window.localStorage.removeItem(STORAGE_END);
-    window.localStorage.setItem(STORAGE_DURATION, String(ms));
-  }, [state]);
+  const setDuration = useCallback(
+    (minutes: number) => {
+      if (
+        (state !== "idle" && state !== "paused" && state !== "completed") ||
+        !Number.isFinite(minutes) ||
+        minutes <= 0 ||
+        minutes > 240
+      )
+        return;
+      const ms = Math.round(minutes * 60 * 1000);
+      durationRef.current = ms;
+      setDurationMs(ms);
+      setRemainingMs(ms);
+      setEndTime(null);
+      setState("idle");
+      setSaveError(null);
+      completionHandledRef.current = false;
+      window.localStorage.removeItem(STORAGE_END);
+      window.localStorage.setItem(STORAGE_DURATION, String(ms));
+    },
+    [state],
+  );
 
   const start = useCallback(() => {
     if ((state !== "idle" && state !== "paused") || remainingMs <= 0) return;
@@ -109,7 +123,9 @@ export function useFocusTimer(onSuccessSync?: (durationMinutes: number) => void)
         Promise.resolve(onSuccessSync(completedMinutes))
           .catch((error: unknown) => {
             if (!mountedRef.current) return;
-            setSaveError(error instanceof Error ? error.message : "Focus session could not be saved.");
+            setSaveError(
+              error instanceof Error ? error.message : "Focus session could not be saved.",
+            );
           })
           .finally(() => {
             if (mountedRef.current) setIsSaving(false);
@@ -128,8 +144,26 @@ export function useFocusTimer(onSuccessSync?: (durationMinutes: number) => void)
 
   const safeDuration = Math.max(1, durationMs);
   const remaining = Math.min(Math.max(0, remainingMs), safeDuration);
-  const minutes = Math.floor(remaining / 60000).toString().padStart(2, "0");
-  const seconds = Math.floor((remaining % 60000) / 1000).toString().padStart(2, "0");
-  const progressPercent = Math.min(100, Math.max(0, ((safeDuration - remaining) / safeDuration) * 100));
-  return { state, minutes, seconds, progressPercent, isSaving, saveError, setDuration, start, pause, reset };
+  const minutes = Math.floor(remaining / 60000)
+    .toString()
+    .padStart(2, "0");
+  const seconds = Math.floor((remaining % 60000) / 1000)
+    .toString()
+    .padStart(2, "0");
+  const progressPercent = Math.min(
+    100,
+    Math.max(0, ((safeDuration - remaining) / safeDuration) * 100),
+  );
+  return {
+    state,
+    minutes,
+    seconds,
+    progressPercent,
+    isSaving,
+    saveError,
+    setDuration,
+    start,
+    pause,
+    reset,
+  };
 }
